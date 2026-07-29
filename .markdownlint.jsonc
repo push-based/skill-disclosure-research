@@ -6,7 +6,7 @@
 //
 // Per-project override: drop a .markdownlint.jsonc into the project folder and
 // point "extends" back at this file, then list only what differs. Everything
-// not mentioned keeps the value below. Example: projects/skills/.markdownlint.jsonc
+// not mentioned keeps the value below. Example: skills/.markdownlint.jsonc
 {
   "default": true,
 

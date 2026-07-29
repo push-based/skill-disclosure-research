@@ -7,23 +7,20 @@
 //
 // What running here buys over the script: a file:line an editor opens, inline
 // `<!-- markdownlint-disable-next-line PB00x -->` suppression, and per-directory
-// severity through the config layering. Enabled in projects/skills only.
+// severity through the config layering. Enabled in skills only.
 //
 // Scope: all of these judge a *task* rung, so they apply to SKILL.md and nothing
 // else. A reference file has no triggers to state and no steps to complete.
 
 import { readFileSync } from "node:fs";
 
-import {
-  bodyOf,
-  parseFrontmatter,
-} from "../../../projects/skills/meta/skill-progressive-disclosure/scripts/graph.mjs";
+import { bodyOf, parseFrontmatter } from "../disclosure/graph.mjs";
 import {
   bodyNames,
   hasTriggerPhrasing,
   isSprawling,
   vagueSteps,
-} from "../../../projects/skills/meta/skill-progressive-disclosure/scripts/rules.mjs";
+} from "../disclosure/rules.mjs";
 
 const isSkillFile = (name) => /(^|\/)SKILL\.md$/.test(name);
 

@@ -1,11 +1,11 @@
-// Per-project markdownlint overrides for projects/skills/**.
+// Per-project markdownlint overrides for skills/**.
 //
 // Everything comes from the repo defaults; list here only what this project
 // needs to differ. Rules not mentioned keep their inherited value.
 // markdownlint-cli2 applies the nearest config to each file, so this applies to
 // this folder and every subfolder — and to nothing outside it.
 {
-  "extends": "../../.markdownlint.jsonc",
+  "extends": "../.markdownlint.jsonc",
 
   // The custom rules are declared in the root .markdownlint-cli2.jsonc. The repo
   // defaults set "default": true, which switches on *every* rule the runner knows
@@ -25,7 +25,6 @@
   // judgement about wording.
   //
   // Flip one to true in a folder where you want editor squiggles while working.
-  // Counts if you do, on the current tree: PB002 0, PB005 1, PB006 81, PB007 1.
   "PB002": false, // skill-triggers
   "PB003": false, // skill-inputs
   "PB004": false, // skill-output

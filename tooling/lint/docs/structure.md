@@ -1,66 +1,76 @@
 # Tier 2 · Structure
 
 Every check that decides from **paths, the pointer graph, or a skill's text** — what no single file's
-bytes can answer. One script, no plugin framework, no config file: the registry is the source.
+bytes can answer. One engine, no plugin framework, no config file: the registry is the source.
 
-| Script                                  | Command                | Decides from                      | In `pnpm check` |
-| --------------------------------------- | ---------------------- | --------------------------------- | --------------- |
-| `tooling/lint/structure/disclosure.mjs` | `pnpm lint:disclosure` | the graph and text of every skill | yes             |
+| File                                 | Owns                                                        |
+| ------------------------------------ | ----------------------------------------------------------- |
+| `tooling/lint/disclosure/graph.mjs`  | the model: resolve a skill, extract pointers, walk, shorten |
+| `tooling/lint/disclosure/rules.mjs`  | all 21 checks, `GATING_CHECKS`, `RULE_DESCRIPTIONS`         |
+| `tooling/lint/disclosure/format.mjs` | how findings render                                         |
+| `tooling/lint/disclosure/cli.mjs`    | both entry points                                           |
 
-**The script owns no rules.** It imports the model (`graph.mjs`), the checks (`rules.mjs`) and the
-output shape (`format.mjs`) from inside the `skill-progressive-disclosure` skill, and runs them over
-every skill. A finding here and a row in a rating report are the same computation. That is why the
-script is 100 lines: resolve skills, call `checks()`, print.
+Two modes over one engine:
 
-The dependency points the unusual way on purpose. A skill must stay self-contained to survive being
-installed on its own, so the skill cannot import from `tooling/`; `tooling/` is never distributed, so
-it can import from the skill.
+| Command                       | Does                                                        | In `pnpm check` |
+| ----------------------------- | ----------------------------------------------------------- | --------------- |
+| `pnpm lint:disclosure`        | every check over every skill; non-zero on a gating fail     | yes             |
+| `pnpm lint:disclosure:json`   | the same run as JSON on stdout, all checks including passes | no              |
+| `pnpm rate <skill> --out <d>` | one run: `trace/` plus `trace.json`, for a rating report    | via smoke       |
 
-## 🏗️ Setup
+Because both modes call the same `checks()`, a finding in the gate and a row in a rating report are the
+same computation — they cannot disagree.
 
-No dependencies. Plain ESM run by Node against `process.cwd()`, so it must be invoked from the repo
-root — which is what the `pnpm` script guarantees. There is no `--fix`: every finding is an edit, a
-rename or a move, done by hand.
+## How it fits together
 
-## The registry
+### Where the rating report comes from
 
-`rules.mjs` holds all 21 checks plus two data maps: `RULE_DESCRIPTIONS` (what each check decides,
-printed under the gate's summary) and `GATING_CHECKS` (which may fail a build). Each check yields a
-**summary** — the prose a report row shows — and, where the model knows them, one **diagnostic** per
-occurrence: `{ file, line, message }`.
+`pnpm rate` writes `trace.json`; the skill's `report.mjs` renders it into `report.md`. That renderer
+**imports nothing but Node** — it derives the rung numbers, the status icons, the table and the path
+shortener locally rather than importing them.
 
-That split is what makes the output usable. 176 of the findings now carry a file, 84 a line, so the
-gate prints locations an editor can open instead of one long sentence. `completion-criteria` used to
-emit a single 2845-character string listing every vague step; it now emits one diagnostic per step.
+The split is deliberate. The engine is repo tooling: it walks `skills`, finds the repo root by
+`package.json`, and only makes sense run from here. The _process_ — read the trace in load order, fill
+A and B, judge, write the verdict — is what belongs in a `SKILL.md`. One JSON file is the only thing
+crossing between them, which is also what lets the report be re-rendered from a stored run without
+re-tracing.
+
+`pnpm smoke:evaluator` runs both halves, so a break in either fails `pnpm check`. That check exists
+because a broken import in the renderer once passed a green pipeline.
 
 ### Which checks may fail a build
 
-A gate has to be right every time, so only checks that decide from a **fact** qualify:
+A gate has to be right every time, so only checks that decide from a **fact** qualify —
+`GATING_CHECKS` in `rules.mjs`:
 
 | Check              | Decides from                                      |
 | ------------------ | ------------------------------------------------- |
 | `frontmatter`      | the `name`/`description` keys and the folder name |
 | `pointers-resolve` | whether each pointer's target exists on disk      |
-| `report-template`  | whether the template's markers match the reporter |
+| `report-template`  | whether the template's markers match the renderer |
 
 Everything else is reported and tolerated. Two — `triggers` and `pointer-conditions` — can return
 `fail` on a skill whose wording is fine, because they read prose with a keyword regex.
-`pointer-conditions` proved it immediately: it failed `author-audit-report` for 2 of 9 pointers
-lacking a cue word, and those two pointers were correct. This is a policy list, not a second
-implementation — the computation stays shared.
+`pointer-conditions` proved it immediately: it failed `author-audit-report` for 2 of 9 pointers lacking
+a cue word, and those two pointers were correct. This is a policy list, not a second implementation.
+
+### Findings carry locations
+
+Each check yields a **summary** — the prose a report row shows — and, where the model knows them, one
+**diagnostic** per occurrence: `{ file, line, message }`. 176 findings carry a file and 84 a line.
+`completion-criteria` used to emit a single 2845-character string listing every vague step; it now
+emits one diagnostic per step.
 
 ### Skill-root shape
 
 Three checks read the entry list at a skill root, which is what makes a path say which rung its
-contents sit on: `role-alias` (a rejected synonym for a role folder), `unknown-role-dir` (a folder
-that is not one of `references/`, `scripts/`, `assets/`, `examples/`) and `stray-at-skill-root` (a
-loose file that is not `SKILL.md`, `README.md`, `AGENTS.md`, `LICENSE` or `eval.yaml`). Everything
-below a root is out of scope — inside a role folder, names are the skill author's business, and
-emitted scaffolds need no exclusion list.
+contents sit on: `role-alias` (a rejected synonym for a role folder), `unknown-role-dir` (a folder that
+is not one of `references/`, `scripts/`, `assets/`, `examples/`) and `stray-at-skill-root` (a loose file
+that is not `SKILL.md`, `README.md`, `AGENTS.md`, `LICENSE` or `eval.yaml`). Everything below a root is
+out of scope — inside a role folder, names are the skill author's business.
 
-Observed on the working tree: **0 fail, 25 warn across 13 skills, 265 checks run** —
-`completion-criteria` 10, `unreachable` 6, `pointer-cycles` 4, `pointer-conditions` 2,
-`duplication-across-rungs` 1, `routing` 1, `sprawl` 1.
+Observed on the working tree: **0 fail, 3 warn across 1 skill, 21 checks run** —
+`license` 1, `unreachable` 1, `pointer-cycles` 1. Of the 21, 16 pass and 2 are `info`.
 
 ## Custom markdownlint rules
 
@@ -82,7 +92,7 @@ disclosure registry uses for the rating report. One definition, two hosts.
 | `PB007` | `skill-sprawl`              | no      | a threshold a skill may knowingly exceed          |
 
 Declared once in the root `.markdownlint-cli2.jsonc`, switched on per directory in
-`projects/skills/.markdownlint.jsonc`. Only `PB001` and `PB008` are on: **markdownlint has a single severity, so
+`skills/.markdownlint.jsonc`. Only `PB001` and `PB008` are on: **markdownlint has a single severity, so
 an enabled rule is a build gate** — which is the wrong weight for a judgement about wording. The
 registry still reports all seven, as warnings.
 

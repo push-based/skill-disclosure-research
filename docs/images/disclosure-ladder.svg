@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 492" width="640" height="492" role="img" aria-labelledby="t d" font-family="Geist, 'Geist Sans', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title id="t">The disclosure ladder</title>
+  <desc id="d">Rungs 0, 1, and 2 load in order. Rung 2 reaches rung 3, specialized detail, only through an explicit pointer at a depth of 1 to 5.</desc>
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#121926" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#697586"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6927DA"/>
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="639" height="491" rx="16" fill="#F8FAFC" stroke="#E3E8EF"/>
+
+  <rect x="80" y="28" width="480" height="72" rx="10" fill="#FFFFFF" stroke="#E3E8EF" filter="url(#shadow)"/>
+  <text x="320.0" y="60.0" text-anchor="middle" font-size="14" font-weight="700" fill="#121926">Rung 0 · General instructions</text>
+  <text x="320.0" y="79.0" text-anchor="middle" font-size="12" fill="#697586">Always in the context window</text>
+  <circle cx="52" cy="64.0" r="14" fill="#6927DA"/>
+  <text x="52" y="69.0" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">0</text>
+  <line x1="320.0" y1="100" x2="320.0" y2="134" stroke="#697586" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="80" y="136" width="480" height="72" rx="10" fill="#FFFFFF" stroke="#E3E8EF" filter="url(#shadow)"/>
+  <text x="320.0" y="168.0" text-anchor="middle" font-size="14" font-weight="700" fill="#121926">Rung 1 · Domain</text>
+  <text x="320.0" y="187.0" text-anchor="middle" font-size="12" fill="#697586">README.md or SKILL.md of the ancestor folders</text>
+  <circle cx="52" cy="172.0" r="14" fill="#6927DA"/>
+  <text x="52" y="177.0" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">1</text>
+  <line x1="320.0" y1="208" x2="320.0" y2="242" stroke="#697586" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="80" y="244" width="480" height="72" rx="10" fill="#FFFFFF" stroke="#E3E8EF" filter="url(#shadow)"/>
+  <text x="320.0" y="276.0" text-anchor="middle" font-size="14" font-weight="700" fill="#121926">Rung 2 · Task skill</text>
+  <text x="320.0" y="295.0" text-anchor="middle" font-size="12" fill="#697586">The target SKILL.md</text>
+  <circle cx="52" cy="280.0" r="14" fill="#6927DA"/>
+  <text x="52" y="285.0" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">2</text>
+  <line x1="320.0" y1="316" x2="320.0" y2="390" stroke="#6927DA" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arrow-purple)"/>
+  <text x="332.0" y="376" font-size="12" font-weight="600" fill="#6927DA">pointer, depth 1 to 5</text>
+  <rect x="80" y="392" width="480" height="72" rx="10" fill="#F5F3FF" stroke="#A48AFB" stroke-dasharray="6 4" filter="url(#shadow)"/>
+  <text x="320.0" y="424.0" text-anchor="middle" font-size="14" font-weight="700" fill="#6927DA">Rung 3 · Specialized detail</text>
+  <text x="320.0" y="443.0" text-anchor="middle" font-size="12" fill="#697586">Files reached through an explicit pointer</text>
+  <circle cx="52" cy="428.0" r="14" fill="#FFFFFF" stroke="#6927DA" stroke-width="1.6"/>
+  <text x="52" y="433.0" text-anchor="middle" font-size="13" font-weight="700" fill="#6927DA">3</text>
+  <text x="616" y="338" text-anchor="end" font-size="11" font-weight="700" letter-spacing="1" fill="#697586">LOADS WHOLE</text>
+  <line x1="30" y1="344" x2="616" y2="344" stroke="#E3E8EF" stroke-width="1"/>
+  <text x="616" y="360" text-anchor="end" font-size="11" font-weight="700" letter-spacing="1" fill="#6927DA">LOADS ON POINTER</text>
+</svg>

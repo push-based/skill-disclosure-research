@@ -4,10 +4,22 @@
 // Prettier owns formatting; markdownlint owns structure & correctness.
 {
   "globs": ["**/*.md"],
+
+  // A JSON formatter beside the console one, so `pnpm lint:json` can collect
+  // findings without re-running the linter or parsing console output. The `name`
+  // matters: the formatter's default drops its file in the repo root, where
+  // Prettier then checks it and `format:check` fails on machine-generated JSON.
+  "outputFormatters": [
+    ["markdownlint-cli2-formatter-default"],
+    [
+      "markdownlint-cli2-formatter-json",
+      { "name": "tmp/lint/lint-md-raw.json" },
+    ],
+  ],
   "ignores": ["node_modules", "tmp", "**/tmp", "dist", "**/dist"],
 
   // Custom rules are declared once for the runner; where each is *enabled* is a
-  // per-directory decision — PB001 is switched on in projects/skills only.
+  // per-directory decision — PB001 is switched on in skills only.
   "customRules": [
     "./tooling/lint/rules/pointer-target.mjs",
     "./tooling/lint/rules/skill-docs.mjs",

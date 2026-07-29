@@ -1,58 +1,10 @@
-#!/usr/bin/env node
-// skill-progressive-disclosure — trace what text a skill loads at each rung of the
-// disclosure ladder, run the mechanical checks over that trace, and scaffold the rating report.
+// report-values — the data behind every {{MARKER}} in the rating report.
 //
-//   node projects/skills/meta/skill-progressive-disclosure/scripts/skill-progressive-disclosure.mjs <skill-name-or-path> [--out <dir>]
-//
-// Writes tmp/skill-progressive-disclosure/<name>-<YYYYMMDD-HHMMSS>/ containing:
-//   trace/…      the actual text loaded, one file per source, named by rung + load order
-//   trace.json   machine-readable trace + findings
-//   report.md    the rating: mechanical checks scored, judgement rows left as TBD
-//
-// The disclosure model lives in ./graph.mjs — this file is the checks, the score,
-// and the report.
+// Kept beside the checks rather than in the skill: it is derived from the model, so
+// it belongs with the model. The skill's report.mjs is then pure substitution —
+// read trace.json, fill the template, write report.md.
 
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { basename, dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-
-import {
-  DEFAULT_MAX_DEPTH,
-  SkillError,
-  ROOT,
-  RUNG_NO,
-  fail,
-  findSkillDirs,
-  parseFrontmatter,
-  rel,
-  resolveTarget,
-  traceSkill,
-} from "./graph.mjs";
-import { checkLine, checkTable } from "./format.mjs";
-import { checks, crossSkillMentions, score, templateBody } from "./rules.mjs";
-
-// ── report ───────────────────────────────────────────────────────────────────
-
-// The report's wording, order, and judged tables live in the template, not here — this only
-// fills markers, so editing the template changes the report without touching this script.
-const TEMPLATE = join(
-  dirname(fileURLToPath(import.meta.url)),
-  "..",
-  "assets",
-  "report.template.md",
-);
-
-// Substitution only. Whether the template and the marker list agree is the
-// `report-template` check's job, in rules.mjs — it runs on every skill in the
-// lint, not just when a report happens to be rendered.
-function fillTemplate(values) {
-  let text = templateBody(readFileSync(TEMPLATE, "utf8"));
-  for (const [key, value] of Object.entries(values)) {
-    text = text.split(`{{${key}}}`).join(String(value));
-  }
-  // An optional section that renders empty leaves a blank line behind; collapse the gap.
-  return text.replace(/\n{3,}/g, "\n\n");
-}
+import { basename, dirname, join } from "node:path";
 
 // Assets reached through a folder pointer are reported as the folder — the same convention the
 // skills themselves follow, since generated example filenames churn while the folder does not.
@@ -175,20 +127,34 @@ function buildPathMap(trace) {
   return ["```mermaid", "flowchart TB", ...bands, ...edges, "```"].join("\n");
 }
 
-function renderReport({
+const RUNG_NO = { general: 0, domain: 1, task: 2, specialised: 3 };
+const ICON = { pass: "✅", warn: "⚠️", fail: "❌", info: "ℹ️" };
+
+// The mechanical-checks table: one row per check, status and summary.
+const checkTable = (findings) =>
+  findings
+    .map(
+      (f) => `| ${ICON[f.status]} ${f.status} | \`${f.id}\` | ${f.message} |`,
+    )
+    .join("\n");
+
+// Every {{MARKER}} the report template fills, computed from the model. This is
+// derived data, not presentation: the template decides the shape and the wording,
+// this decides the values, and the skill's renderer only substitutes.
+function reportValues({
   name,
-  skillDir,
+  skillPath,
   outDir,
   stamp,
   trace,
   fm,
-  result,
+  findings,
+  score,
   cross,
+  short,
 }) {
   // The shortener travels with the model, so every path in the report is
   // shortened against this skill's prefix and no other.
-  const short = trace.shorten;
-  const s = score(result.findings);
 
   // How the file entered the load path, in R-notation: `pointer at R2 SKILL.md:20`.
   const reachOf = (e) => {
@@ -219,7 +185,7 @@ function renderReport({
     .filter((e) => e.rung !== "specialised")
     .reduce((n, e) => n + e.tokens, 0);
 
-  return fillTemplate({
+  return {
     // The script fills the mechanical half only. Say so at the top, so a scaffold is never read as
     // a finding of "nothing wrong" — grading replaces this line with the graded one.
     // Deliberately does NOT quote the graded banner: a scaffold containing the graded wording
@@ -229,15 +195,21 @@ function renderReport({
       "Sections A, B, Validation checks, Ranked moves and Verdict read `TBD` because nobody has judged them yet — " +
       "that is *not looked at*, not *nothing found*. Grading replaces this whole banner; the wording is in step 7 of the skill.",
     NAME: name,
-    SKILL_PATH: rel(join(skillDir, "SKILL.md")),
+    SKILL_PATH: skillPath,
     INVOCATION: /^true$/i.test(fm?.["disable-model-invocation"] ?? "")
       ? "user-invoked"
       : "model-invoked",
     RUN: stamp,
-    TRACE_DIR: rel(join(outDir, "trace")),
+    TRACE_DIR: join(outDir, "trace"),
     FILE_COUNT: trace.entries.length,
     ALWAYS_TOKENS: always,
-    DEFERRED_TOKENS: Math.round(result.specChars / 4),
+    // Tokens behind a pointer: everything on the specialised rung. Derived here
+    // rather than carried in the JSON — two numbers that must agree are one too many.
+    DEFERRED_TOKENS: Math.round(
+      trace.entries
+        .filter((e) => e.rung === "specialised")
+        .reduce((n, e) => n + e.chars, 0) / 4,
+    ),
     TRACE_ROWS: traceRows.join("\n"),
     PARTIAL_SCANS: partialScans.length
       ? [
@@ -286,10 +258,10 @@ function renderReport({
           .join("\n")
       : "_No pointers — the skill is a single file._",
     REACHED_ASSETS: assetFolders(trace.reachedAssets, trace.entries, short),
-    CHECK_ROWS: checkTable(result.findings),
-    SCORE: `${s.points}/${s.total}`,
-    PERCENT: (s.ratio * 100).toFixed(0),
-    BAND: s.band,
+    CHECK_ROWS: checkTable(findings),
+    SCORE: `${score.points}/${score.total}`,
+    PERCENT: (score.ratio * 100).toFixed(0),
+    BAND: score.band,
     CROSS_SKILL: cross.length
       ? `> Cross-skill mentions found — confirm none of these carry information this skill needs but may not have loaded:\n${[
           ...new Set(
@@ -299,148 +271,7 @@ function renderReport({
           ),
         ].join("\n")}`
       : "> No other skill is named in this skill's text — nothing depends on an unloaded skill by name.",
-  });
+  };
 }
 
-// ── main ─────────────────────────────────────────────────────────────────────
-
-// A SkillError is a message for the user, not a crash — print it and exit 1.
-process.on("uncaughtException", (err) => {
-  if (err instanceof SkillError) {
-    console.error(`✗ ${err.message}`);
-    process.exit(1);
-  }
-  throw err;
-});
-
-const argv = process.argv.slice(2);
-const target = argv.find((a) => !a.startsWith("--"));
-if (!target) {
-  fail(
-    "usage: node skills/meta/skill-progressive-disclosure/scripts/skill-progressive-disclosure.mjs <skill-name-or-path> [--out <dir>] [--max-depth=<n>]",
-  );
-}
-const outFlag = argv.indexOf("--out");
-const depthArg = argv.find((a) => a.startsWith("--max-depth"));
-const maxDepth = depthArg
-  ? Number(depthArg.split("=")[1] ?? argv[argv.indexOf(depthArg) + 1])
-  : DEFAULT_MAX_DEPTH;
-if (!Number.isInteger(maxDepth) || maxDepth < 1) {
-  fail(`--max-depth must be a positive integer, got "${maxDepth}"`);
-}
-
-const allSkillDirs = findSkillDirs();
-const skillDir = resolveTarget(target, allSkillDirs);
-const name = basename(skillDir);
-
-const now = new Date();
-const p2 = (n) => String(n).padStart(2, "0");
-const stampCompact = `${now.getFullYear()}${p2(now.getMonth() + 1)}${p2(now.getDate())}-${p2(now.getHours())}${p2(now.getMinutes())}${p2(now.getSeconds())}`;
-
-const outDir =
-  outFlag !== -1 && argv[outFlag + 1]
-    ? resolve(ROOT, argv[outFlag + 1])
-    : join(
-        ROOT,
-        "tmp",
-        "skill-progressive-disclosure",
-        `${name}-${stampCompact}`,
-      );
-
-const trace = traceSkill(skillDir, maxDepth);
-const fm = parseFrontmatter(trace.task.text);
-const result = checks(trace, fm, skillDir);
-const cross = crossSkillMentions(trace, skillDir, allSkillDirs);
-
-// Write the trace: one file per source, prefixed by rung and load order. Each file holds exactly
-// the lines that were scanned, so the trace is the evidence the grade is allowed to rest on.
-const traceDir = join(outDir, "trace");
-mkdirSync(traceDir, { recursive: true });
-trace.entries.forEach((e, i) => {
-  const flat = e.path.replace(/[/\\]/g, "__");
-  // A non-text asset gets a `.txt` stand-in, so nothing in trace/ pretends to be a real image.
-  const file = join(
-    traceDir,
-    `${RUNG_NO[e.rung]}-${p2(i)}-${flat}${e.binary ? ".txt" : ""}`,
-  );
-  const reach =
-    e.reach.kind === "pointer" || e.reach.kind === "folder"
-      ? `pointer at R${e.reach.fromRung} ${e.reach.fromPath}:${e.reach.line}`
-      : e.reach.kind;
-  const header = [
-    `<!-- R${RUNG_NO[e.rung]} (${e.rung}) · pointer depth ${e.depth}`,
-    `     source: ${e.path}`,
-    `     scanned: L${e.scan.from}–${e.scan.to} of ${e.totalLines} · ~${e.tokens} tokens`,
-    ...(e.scan.reason
-      ? [
-          `     partial: ${e.scan.reason}`,
-          `     lines outside this range are NOT OBSERVED, not missing`,
-        ]
-      : []),
-    `     reached by: ${reach} -->`,
-    "",
-  ].join("\n");
-  writeFileSync(
-    file,
-    e.binary ? `${header}[binary or non-text asset]\n` : header + e.text,
-  );
-});
-
-writeFileSync(
-  join(outDir, "trace.json"),
-  JSON.stringify(
-    {
-      skill: name,
-      skillPath: rel(join(skillDir, "SKILL.md")),
-      generatedAt: now.toISOString(),
-      frontmatter: fm,
-      score: score(result.findings),
-      maxDepth: trace.maxDepth,
-      rungs: trace.entries.map(({ text: _t, abs: _a, ...keep }) => keep),
-      pointerGraph: trace.pointerGraph,
-      brokenPointers: trace.brokenPointers,
-      unreachable: trace.unreachable,
-      notObserved: trace.depthCut,
-      cycles: trace.cycles,
-      anchorMisses: trace.anchorMisses,
-      generalMissing: trace.generalMissing,
-      crossSkillMentions: cross,
-      findings: result.findings,
-    },
-    null,
-    2,
-  ) + "\n",
-);
-
-writeFileSync(
-  join(outDir, "report.md"),
-  renderReport({
-    name,
-    skillDir,
-    outDir,
-    stamp: now.toISOString(),
-    trace,
-    fm,
-    result,
-    cross,
-  }),
-);
-
-const s = score(result.findings);
-console.log(
-  `✓ traced ${trace.entries.length} file(s) across 4 rungs for "${name}"`,
-);
-console.log(`  mechanical score ${s.points}/${s.total} (band ${s.band})`);
-for (const f of result.findings.filter(
-  (x) => x.status === "fail" || x.status === "warn",
-)) {
-  console.log(checkLine(f));
-}
-console.log(`  trace:  ${rel(traceDir)}`);
-console.log(`  report: ${rel(join(outDir, "report.md"))} — ungraded scaffold`);
-console.log(
-  "  next:   read every file in trace/, then fill A, B, the validation checks, the moves and the",
-);
-console.log(
-  "          verdict, and replace the banner. The score above is not the result.",
-);
+export { reportValues };

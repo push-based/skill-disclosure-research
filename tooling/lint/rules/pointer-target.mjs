@@ -8,13 +8,10 @@
 // Running as a markdownlint rule is what buys the things a bespoke script cannot:
 // a file:line an editor can open, inline `<!-- markdownlint-disable-next-line -->`
 // suppression, and per-directory severity through the config layering already in
-// place. It is enabled only under projects/skills — see that folder's
+// place. It is enabled only under skills — see that folder's
 // .markdownlint.jsonc.
 
-import {
-  brokenPointersIn,
-  missingAnchorsIn,
-} from "../../../projects/skills/meta/skill-progressive-disclosure/scripts/graph.mjs";
+import { brokenPointersIn, missingAnchorsIn } from "../disclosure/graph.mjs";
 
 const pointerTarget = {
   names: ["PB001", "pointer-target"],

@@ -19,7 +19,7 @@ import {
 } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const SKILL_ROOTS = ["projects/skills", "skills", ".claude/skills"];
+const SKILL_ROOTS = ["skills", ".claude/skills"];
 const TEXT_EXT = new Set([
   ".md",
   ".txt",
@@ -378,6 +378,15 @@ function traceSkill(skillDir, maxDepth) {
   const depthCut = [];
   const cycles = [];
 
+  // Resolve a section pointer, recording a miss. Returns the range so a caller that
+  // needs it — a revisit deciding whether a second anchor widens a partial scan —
+  // does not resolve twice. The one place an anchor miss is recorded.
+  const resolveAnchor = (file, anchor, text) => {
+    const range = sectionRange(text, anchor);
+    if (!range) anchorMisses.push({ file: rel(file), anchor });
+    return range;
+  };
+
   // `reach` records how the file entered the load path, in the report's R-notation.
   const add = (file, rung, depth, reach, anchor) => {
     if (seen.has(file)) return null;
@@ -388,7 +397,7 @@ function traceSkill(skillDir, maxDepth) {
     let scan = { from: 1, to: totalLines, reason: null };
     let text = full;
     if (anchor && full) {
-      const range = sectionRange(full, anchor);
+      const range = resolveAnchor(file, anchor, full);
       if (range) {
         scan = {
           from: range.from,
@@ -399,8 +408,6 @@ function traceSkill(skillDir, maxDepth) {
           .split(/\r?\n/)
           .slice(range.from - 1, range.to)
           .join("\n");
-      } else {
-        anchorMisses.push({ file: rel(file), anchor });
       }
     }
 
@@ -510,10 +517,8 @@ function traceSkill(skillDir, maxDepth) {
           const prior = entries.find((e) => e.abs === target);
           if (prior?.scan.reason) {
             const second = anchor
-              ? sectionRange(readFileSync(target, "utf8"), anchor)
+              ? resolveAnchor(target, anchor, readFileSync(target, "utf8"))
               : null;
-            if (anchor && !second)
-              anchorMisses.push({ file: rel(target), anchor });
             const widens =
               !anchor || (second && second.from !== prior.scan.from);
             if (widens) {
@@ -534,12 +539,10 @@ function traceSkill(skillDir, maxDepth) {
                 ancestors: [...ancestors, target],
               });
             }
-          } else if (
-            anchor &&
-            !sectionRange(readFileSync(target, "utf8"), anchor)
-          ) {
-            // Whole file already scanned, but the anchor still claims a heading that is not there.
-            anchorMisses.push({ file: rel(target), anchor });
+          } else if (anchor) {
+            // Whole file already scanned, but the anchor may still claim a heading
+            // that is not there.
+            resolveAnchor(target, anchor, readFileSync(target, "utf8"));
           }
           continue;
         }

@@ -35,11 +35,14 @@ scaffold as if it were a rating.
 2. **Trace it.** Run the script from the repo root:
 
    ```bash
-   node projects/skills/meta/skill-progressive-disclosure/scripts/skill-progressive-disclosure.mjs <skill-name-or-path> [--max-depth=<n>]
+   pnpm rate <skill-name-or-path> --out tmp/skill-progressive-disclosure/<name>-<datetime>
+   node skills/skill-progressive-disclosure/scripts/report.mjs <that-dir>/trace.json
    ```
 
-   It scans rungs 0-2 whole and follows explicit pointers to rung 3 within the depth limit
-   (default 5), recording the lines scanned per file. Anything past the limit is reported as **not
+   The first command traces: it scans rungs 0-2 whole, follows explicit pointers to rung 3 within
+   the depth limit (default 5), writes the exact text loaded per rung to `trace/`, and writes
+   `trace.json` — the model, the mechanical findings and the score. The second renders `report.md`
+   from that JSON and nothing else. Anything past the limit is reported as **not
    observed** — raise `--max-depth` and re-run rather than grading around it.
 
    It prints the run directory, the mechanical score with its band, and every `warn`/`fail`. What it

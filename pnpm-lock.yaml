@@ -14,6 +14,9 @@ importers:
       markdownlint-cli2:
         specifier: ^0.23.1
         version: 0.23.1
+      markdownlint-cli2-formatter-json:
+        specifier: ^0.0.9
+        version: 0.0.9(markdownlint-cli2@0.23.1)
       prettier:
         specifier: ^3.9.6
         version: 3.9.6
@@ -203,6 +206,11 @@ packages:
 
   markdownlint-cli2-formatter-default@0.0.6:
     resolution: {integrity: sha512-VVDGKsq9sgzu378swJ0fcHfSicUnMxnL8gnLm/Q4J/xsNJ4e5bA6lvAz7PCzIl0/No0lHyaWdqVD2jotxOSFMQ==}
+    peerDependencies:
+      markdownlint-cli2: '>=0.0.4'
+
+  markdownlint-cli2-formatter-json@0.0.9:
+    resolution: {integrity: sha512-f8Hp3YD51RgrK7k2nh0OYXt6Jq3kT9Cs3FIaI+BTDdMywplfMNkiBb6VTijL0ZrpOpd9YXa4VER91DL1DdyMgA==}
     peerDependencies:
       markdownlint-cli2: '>=0.0.4'
 
@@ -539,6 +547,10 @@ snapshots:
       uc.micro: 2.1.0
 
   markdownlint-cli2-formatter-default@0.0.6(markdownlint-cli2@0.23.1):
+    dependencies:
+      markdownlint-cli2: 0.23.1
+
+  markdownlint-cli2-formatter-json@0.0.9(markdownlint-cli2@0.23.1):
     dependencies:
       markdownlint-cli2: 0.23.1
 

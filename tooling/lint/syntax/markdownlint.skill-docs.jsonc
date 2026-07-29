@@ -1,7 +1,7 @@
 // Tier 1 (syntax): strict style profile for skill docs. One file at a time.
 // Standalone: no extends, own target, own runner.
 // Run: pnpm lint:syntax — markdownlint-cli, not cli2. Not in pnpm check.
-// Scope: SKILL.md, README.md, references/** under projects/. See ../README.md.
+// Scope: SKILL.md, README.md, references/** under skills/. See ../README.md.
 // Groups follow the report sections in skill-progressive-disclosure/assets/report.template.md.
 // Off everywhere: whitespace and list markers (Prettier owns them), MD033, MD041.
 {

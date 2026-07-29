@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1008 292" width="1008" height="292" role="img" aria-labelledby="t d" font-family="Geist, 'Geist Sans', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title id="t">Pipeline from a skill folder to a graded report</title>
+  <desc id="d">graph.mjs resolves the skill and walks the pointer graph. rules.mjs applies the check registry. cli.mjs either runs the lint with an exit code or writes a trace. report.mjs renders the trace into a report with ungraded rows, and a grading pass fills them.</desc>
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#121926" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#697586"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6927DA"/>
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="1007" height="291" rx="16" fill="#F8FAFC" stroke="#E3E8EF"/>
+
+  <rect x="24" y="40" width="168" height="78" rx="10" fill="#FFFFFF" stroke="#E3E8EF" filter="url(#shadow)"/>
+  <text x="108.0" y="75.0" text-anchor="middle" font-size="14" font-weight="700" fill="#121926">Skill folder</text>
+  <text x="108.0" y="94.0" text-anchor="middle" font-size="12" fill="#697586">Input</text>
+  <rect x="222" y="40" width="168" height="78" rx="10" fill="#FFFFFF" stroke="#E3E8EF" filter="url(#shadow)"/>
+  <text x="306.0" y="66.0" text-anchor="middle" font-size="14" font-weight="700" fill="#121926" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">graph.mjs</text>
+  <text x="306.0" y="85.0" text-anchor="middle" font-size="12" fill="#697586">Resolve the skill,</text>
+  <text x="306.0" y="104.0" text-anchor="middle" font-size="12" fill="#697586">walk the pointer graph</text>
+  <rect x="420" y="40" width="168" height="78" rx="10" fill="#FFFFFF" stroke="#E3E8EF" filter="url(#shadow)"/>
+  <text x="504.0" y="75.0" text-anchor="middle" font-size="14" font-weight="700" fill="#121926" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">rules.mjs</text>
+  <text x="504.0" y="94.0" text-anchor="middle" font-size="12" fill="#697586">Check registry</text>
+  <rect x="618" y="40" width="168" height="78" rx="10" fill="#FFFFFF" stroke="#E3E8EF" filter="url(#shadow)"/>
+  <text x="702.0" y="66.0" text-anchor="middle" font-size="14" font-weight="700" fill="#121926" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">cli.mjs</text>
+  <text x="702.0" y="85.0" text-anchor="middle" font-size="12" fill="#697586">Lint run with</text>
+  <text x="702.0" y="104.0" text-anchor="middle" font-size="12" fill="#697586">an exit code</text>
+  <rect x="420" y="178" width="168" height="78" rx="10" fill="#FFFFFF" stroke="#E3E8EF" filter="url(#shadow)"/>
+  <text x="504.0" y="213.0" text-anchor="middle" font-size="14" font-weight="700" fill="#121926" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">cli.mjs --trace</text>
+  <text x="504.0" y="232.0" text-anchor="middle" font-size="12" fill="#697586">trace/ and trace.json</text>
+  <rect x="618" y="178" width="168" height="78" rx="10" fill="#FFFFFF" stroke="#E3E8EF" filter="url(#shadow)"/>
+  <text x="702.0" y="204.0" text-anchor="middle" font-size="14" font-weight="700" fill="#121926" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">report.mjs</text>
+  <text x="702.0" y="223.0" text-anchor="middle" font-size="12" fill="#697586">report.md with</text>
+  <text x="702.0" y="242.0" text-anchor="middle" font-size="12" fill="#697586">ungraded rows</text>
+  <rect x="816" y="178" width="168" height="78" rx="10" fill="#6927DA" stroke="#6927DA" filter="url(#shadow)"/>
+  <text x="900.0" y="213.0" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">Grading pass</text>
+  <text x="900.0" y="232.0" text-anchor="middle" font-size="12" fill="#F5F3FF">Graded report</text>
+  <line x1="192" y1="79.0" x2="220" y2="79.0" stroke="#697586" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="390" y1="79.0" x2="418" y2="79.0" stroke="#697586" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="588" y1="79.0" x2="616" y2="79.0" stroke="#697586" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="504.0" y1="118" x2="504.0" y2="176" stroke="#697586" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="588" y1="217.0" x2="616" y2="217.0" stroke="#697586" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="786" y1="217.0" x2="814" y2="217.0" stroke="#6927DA" stroke-width="1.6" marker-end="url(#arrow-purple)"/>
+  <text x="702.0" y="26" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="1" fill="#697586">LINT</text>
+  <text x="702.0" y="164" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="1" fill="#6927DA">REPORT</text>
+</svg>
