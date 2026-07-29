@@ -1,0 +1,47 @@
+// Tier 1 (syntax): strict style profile for skill docs. One file at a time.
+// Standalone: no extends, own target, own runner.
+// Run: pnpm lint:syntax — markdownlint-cli, not cli2. Not in pnpm check.
+// Scope: SKILL.md, README.md, references/** under projects/. See ../README.md.
+// Groups follow the report sections in skill-progressive-disclosure/assets/report.template.md.
+// Off everywhere: whitespace and list markers (Prettier owns them), MD033, MD041.
+{
+  "default": false,
+
+  // --- Scan scope: pointers must resolve, or the load path ends here ---
+  "MD051": true, // link fragments match a real heading
+  "MD042": true, // no empty links
+  "MD011": true, // no reversed link syntax
+  "MD052": true, // reference labels are defined
+  "MD053": true, // no unused reference definitions
+  "MD059": true, // link text names its target
+
+  // --- Mechanical checks: rung shape ---
+  "MD001": true, // heading levels increment by one
+  "MD003": { "style": "atx" }, // one heading style
+  "MD025": { "level": 1 }, // one h1 per file
+  "MD043": false, // required heading structure: set once the shape settles
+  "MD056": true, // table column count
+  "MD038": true, // no spaces in code spans
+  "MD034": true, // no bare URLs
+  "MD037": true, // no spaces in emphasis markers
+  "MD049": { "style": "underscore" }, // emphasis style
+  "MD050": { "style": "asterisk" }, // strong style
+
+  // --- A · Minimum information: judged from a trace, no rule applies ---
+
+  // --- B · Information placement ---
+  // MD013 is OFF. It was the only rule this profile ever reported — 485 findings,
+  // all of them long lines — and it is off repo-wide for a reason: Prettier runs
+  // proseWrap "preserve", so wrap width has never been policy here. Leaving it on
+  // kept the command permanently red and hid the rules that do hold.
+  //
+  // What it pointed at is real but is not a formatting job: a 300-500 char line in
+  // a SKILL.md usually means one paragraph carrying instructions that belong on
+  // different rungs. That is PB007 (skill-sprawl) and the evaluator's placement
+  // grading — both measure the file, not the line.
+  "MD013": false,
+
+  // --- Validation checks: judged from a trace, no rule applies ---
+
+  // --- Ranked moves · Verdict: judged, no rule applies ---
+}

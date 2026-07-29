@@ -10,12 +10,16 @@
     "format:check": "prettier --check .",
     "lint:md": "markdownlint-cli2",
     "lint:md:fix": "markdownlint-cli2 --fix",
+    "lint:syntax": "markdownlint --config tooling/lint/syntax/markdownlint.skill-docs.jsonc --ignore \"**/tmp/**\" --ignore \"**/assets/**\" --ignore node_modules \"projects/**/SKILL.md\" \"projects/**/README.md\" \"projects/**/references/**/*.md\"",
+    "smoke:evaluator": "node projects/skills/meta/skill-progressive-disclosure/scripts/skill-progressive-disclosure.mjs skill-progressive-disclosure --out tmp/smoke",
+    "lint:disclosure": "node tooling/lint/structure/disclosure.mjs",
     "format:py": "ruff format .",
     "format:py:check": "ruff format --check .",
     "fix": "pnpm run format && pnpm run lint:md:fix && pnpm run format:py",
-    "check": "pnpm run format:check && pnpm run lint:md && pnpm run format:py:check"
+    "check": "pnpm run format:check && pnpm run lint:md && pnpm run lint:syntax && pnpm run lint:disclosure && pnpm run smoke:evaluator && pnpm run format:py:check"
   },
   "devDependencies": {
+    "markdownlint-cli": "^0.49.1",
     "markdownlint-cli2": "^0.23.1",
     "prettier": "^3.9.6"
   }

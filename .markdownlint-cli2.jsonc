@@ -1,34 +1,21 @@
+// markdownlint-cli2 RUNNER config: what to lint, and where the rules come from.
+// The rules themselves live in .markdownlint.jsonc so projects can extend them.
+//
+// Prettier owns formatting; markdownlint owns structure & correctness.
 {
-  // Prettier owns formatting; markdownlint owns structure & correctness.
   "globs": ["**/*.md"],
   "ignores": ["node_modules", "tmp", "**/tmp", "dist", "**/dist"],
+
+  // Custom rules are declared once for the runner; where each is *enabled* is a
+  // per-directory decision — PB001 is switched on in projects/skills only.
+  "customRules": [
+    "./tooling/lint/rules/pointer-target.mjs",
+    "./tooling/lint/rules/skill-docs.mjs",
+  ],
+
+  // Repo-wide defaults. A project folder can override any of these with its own
+  // .markdownlint.jsonc — markdownlint-cli2 applies the nearest config to each file.
   "config": {
-    "default": true,
-
-    // --- Relaxed for this repo's style ---
-    "MD013": false, // line length — SKILL.md descriptions & tables run long by design
-    "MD033": false, // inline HTML — skills use <details>, <kbd>, <br>, HTML comments
-    "MD041": false, // first-line-h1 — some docs open with frontmatter or an intro note
-    "MD024": { "siblings_only": true }, // duplicate headings ok unless siblings
-    "MD026": false, // trailing punctuation in headings — used deliberately in voice docs
-    "MD028": false, // blank line in blockquote — appears in template/example content
-    "MD036": false, // emphasis-as-heading — templates use bold field labels on purpose
-    "MD040": false, // fenced code language — many intentional plain-text/tree/output blocks
-
-    // --- Owned by Prettier: disabled so the two tools never fight ---
-    "MD004": false, // unordered list marker style
-    "MD007": false, // list indentation
-    "MD009": false, // trailing spaces
-    "MD010": false, // hard tabs
-    "MD012": false, // multiple blank lines
-    "MD022": false, // blanks around headings
-    "MD030": false, // spaces after list markers
-    "MD031": false, // blanks around fences
-    "MD032": false, // blanks around lists
-    "MD047": false, // single trailing newline
-
-    // Kept ON as correctness signals: MD056 (table column count),
-    // MD038 (space in code span), MD034 (bare URL), MD051/MD059 (link quality).
-    // Files with deliberately unusual content suppress these inline.
+    "extends": ".markdownlint.jsonc",
   },
 }

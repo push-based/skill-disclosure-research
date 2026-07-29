@@ -1,0 +1,6 @@
+// The baseline demo skill keeps its broken pointers on purpose: they are the
+// defects the stored before-report grades. Everything else keeps the repo defaults.
+{
+  "extends": "../../.markdownlint.jsonc",
+  "PB001": false, // pointer-target
+}

@@ -29,6 +29,11 @@ jobs:
       - name: markdownlint (structure)
         run: pnpm run lint:md
 
+      - name: markdownlint (strict skill-doc profile)
+        run: pnpm run lint:syntax
+
+      - name: Disclosure pointer graph
+        run: pnpm run lint:disclosure
 
   python:
     name: Python (ruff)
