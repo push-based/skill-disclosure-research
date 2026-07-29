@@ -1,0 +1,15 @@
+**/tmp
+**/dist
+node_modules
+**/node_modules
+.env
+.env.local
+.DS_Store
+**/.DS_Store
+node_modules/
+.claude/settings.local.json
+
+# Python bytecode
+**/__pycache__/
+*.pyc
+

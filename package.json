@@ -1,0 +1,22 @@
+{
+  "name": "skill-lint",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Progressive disclosure lint and evaluator for agent skills",
+  "packageManager": "pnpm@10.33.4",
+  "scripts": {
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint:md": "markdownlint-cli2",
+    "lint:md:fix": "markdownlint-cli2 --fix",
+    "format:py": "ruff format .",
+    "format:py:check": "ruff format --check .",
+    "fix": "pnpm run format && pnpm run lint:md:fix && pnpm run format:py",
+    "check": "pnpm run format:check && pnpm run lint:md && pnpm run format:py:check"
+  },
+  "devDependencies": {
+    "markdownlint-cli2": "^0.23.1",
+    "prettier": "^3.9.6"
+  }
+}

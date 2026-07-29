@@ -1,0 +1,6 @@
+# Formatting for the repo's Python helper scripts (skills/**/scripts/*.py).
+line-length = 100
+target-version = "py311"
+
+[format]
+quote-style = "double"

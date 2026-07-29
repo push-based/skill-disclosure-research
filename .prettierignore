@@ -1,0 +1,19 @@
+# Dependencies & build output
+node_modules/
+dist/
+**/dist/
+
+# Scratch / working files (already git-ignored)
+tmp/
+**/tmp/
+
+# Lockfiles & generated / machine-managed
+pnpm-lock.yaml
+*.min.*
+.mcp.json
+
+# Binary/asset-adjacent files Prettier shouldn't touch
+*.tex
+
+# Marker template — a formatter would re-align its table-row markers into single cells
+.claude/skills/meta/skill-progressive-disclosure/assets/report.template.md
