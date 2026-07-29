@@ -1,0 +1,38 @@
+// Per-project markdownlint overrides for projects/skills/**.
+//
+// Everything comes from the repo defaults; list here only what this project
+// needs to differ. Rules not mentioned keep their inherited value.
+// markdownlint-cli2 applies the nearest config to each file, so this applies to
+// this folder and every subfolder — and to nothing outside it.
+{
+  "extends": "../../.markdownlint.jsonc",
+
+  // The custom rules are declared in the root .markdownlint-cli2.jsonc. The repo
+  // defaults set "default": true, which switches on *every* rule the runner knows
+  // — custom ones included — so each PB rule is listed here explicitly. Silence is
+  // not "off".
+  //
+  // PB001 (pointer-target) — deterministic: a target either exists or it does not.
+  "PB001": true,
+  // PB008 (pointer-anchor) — deterministic: the heading exists or it does not.
+  "PB008": true,
+
+  // PB002-PB007 are defined in tooling/lint/rules/skill-docs.mjs but deliberately
+  // OFF. markdownlint has a single severity, so enabling a rule here makes it a
+  // build gate — and these read prose with a keyword regex (PB002-PB006) or carry
+  // a threshold a skill may knowingly exceed (PB007). The disclosure registry
+  // reports the same findings as warnings, which is the right weight for a
+  // judgement about wording.
+  //
+  // Flip one to true in a folder where you want editor squiggles while working.
+  // Counts if you do, on the current tree: PB002 0, PB005 1, PB006 81, PB007 1.
+  "PB002": false, // skill-triggers
+  "PB003": false, // skill-inputs
+  "PB004": false, // skill-output
+  "PB005": false, // skill-routing
+  "PB006": false, // skill-completion-criteria
+  "PB007": false, // skill-sprawl
+
+  // Other overrides go here, e.g.:
+  //   "MD013": { "line_length": 120 },  // enforce a wrap width here only
+}

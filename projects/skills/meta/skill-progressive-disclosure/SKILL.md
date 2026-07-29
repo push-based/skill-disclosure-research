@@ -35,7 +35,7 @@ scaffold as if it were a rating.
 2. **Trace it.** Run the script from the repo root:
 
    ```bash
-   node skills/meta/skill-progressive-disclosure/scripts/skill-progressive-disclosure.mjs <skill-name-or-path> [--max-depth=<n>]
+   node projects/skills/meta/skill-progressive-disclosure/scripts/skill-progressive-disclosure.mjs <skill-name-or-path> [--max-depth=<n>]
    ```
 
    It scans rungs 0-2 whole and follows explicit pointers to rung 3 within the depth limit
