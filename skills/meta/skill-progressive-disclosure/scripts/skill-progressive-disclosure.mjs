@@ -2,7 +2,7 @@
 // skill-progressive-disclosure — trace what text a skill loads at each rung of the
 // disclosure ladder, run the mechanical checks over that trace, and scaffold the rating report.
 //
-//   node .claude/skills/meta/skill-progressive-disclosure/scripts/skill-progressive-disclosure.mjs <skill-name-or-path> [--out <dir>]
+//   node skills/meta/skill-progressive-disclosure/scripts/skill-progressive-disclosure.mjs <skill-name-or-path> [--out <dir>]
 //
 // Writes tmp/skill-progressive-disclosure/<name>-<YYYYMMDD-HHMMSS>/ containing:
 //   trace/…      the actual text loaded, one file per source, named by rung + load order
@@ -1207,7 +1207,7 @@ const argv = process.argv.slice(2);
 const target = argv.find((a) => !a.startsWith("--"));
 if (!target) {
   fail(
-    "usage: node .claude/skills/meta/skill-progressive-disclosure/scripts/skill-progressive-disclosure.mjs <skill-name-or-path> [--out <dir>] [--max-depth=<n>]",
+    "usage: node skills/meta/skill-progressive-disclosure/scripts/skill-progressive-disclosure.mjs <skill-name-or-path> [--out <dir>] [--max-depth=<n>]",
   );
 }
 const outFlag = argv.indexOf("--out");

@@ -16,4 +16,4 @@ pnpm-lock.yaml
 *.tex
 
 # Marker template — a formatter would re-align its table-row markers into single cells
-.claude/skills/meta/skill-progressive-disclosure/assets/report.template.md
+skills/meta/skill-progressive-disclosure/assets/report.template.md

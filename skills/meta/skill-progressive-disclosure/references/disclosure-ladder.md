@@ -1,8 +1,7 @@
 # The disclosure ladder — rungs, rules, and how to grade them
 
-> The standard [skill-progressive-disclosure](../SKILL.md) grades against. Terms in bold are defined in
-> [create-skill's glossary](../../create-skill/references/glossary.md); the principles behind
-> them are in [writing-great-skills.md](../../create-skill/references/writing-great-skills.md).
+> The standard [skill-progressive-disclosure](../SKILL.md) grades against. Bold terms carry the
+> meanings the writing-great-skills principles give them.
 
 ## The rungs
 
