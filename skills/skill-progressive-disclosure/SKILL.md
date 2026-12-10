@@ -1,6 +1,7 @@
 ---
 name: skill-progressive-disclosure
 description: Rate an existing skill's progressive disclosure — traces the text loaded at each rung of the ladder into tmp/skill-progressive-disclosure/, then grades whether each piece is complete and sits on the right rung.
+license: MIT
 disable-model-invocation: true
 ---
 
